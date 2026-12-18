@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">小智MCP控制台</string>
+    <string name="a11y_desc">允许小智通过语音指令在微信里查找联系人并发送消息。仅在你主动叫小智发微信时使用，不会读取聊天记录。</string>
+</resources>

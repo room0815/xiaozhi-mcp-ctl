@@ -1,0 +1,76 @@
+plugins {
+    id 'com.android.application' version '8.4.0'
+}
+
+android {
+    namespace 'com.zhuyifeimeng.xiaozhimcp'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.zhuyifeimeng.xiaozhimcp'
+        minSdk 24
+        targetSdk 34
+        versionCode 26
+        versionName '1.7.5'
+        // 只带真机常见的两种 ABI；要装到模拟器上验证时加 -PallAbi 带上 x86_64
+        ndk { abiFilters(*(project.hasProperty('allAbi')
+                ? ['arm64-v8a', 'armeabi-v7a', 'x86_64']
+                : ['arm64-v8a', 'armeabi-v7a'])) }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    sourceSets {
+        main {
+            manifest.srcFile 'AndroidManifest.xml'
+            java.srcDirs = ['src']
+            res.srcDirs = ['res']
+            assets.srcDirs = ['assets']
+        }
+    }
+
+    // 签名密钥不随源码分发。要出正式签名包：把你的 keystore 放到 key/release.jks，
+    // 口令用环境变量 KS_STORE_PASS / KS_KEY_PASS 提供，别名用 KS_ALIAS（默认 xiaozhi）。
+    // 没有 keystore 时回退 debug 签名：装得上、能跑通，只是不能覆盖安装正式签名版。
+    def ksFile = file('key/release.jks')
+
+    signingConfigs {
+        release {
+            if (ksFile.exists()) {
+                storeFile ksFile
+                storePassword System.getenv('KS_STORE_PASS') ?: 'changeit'
+                keyAlias System.getenv('KS_ALIAS') ?: 'xiaozhi'
+                keyPassword System.getenv('KS_KEY_PASS') ?: 'changeit'
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+        debug {
+            if (ksFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+dependencies {
+    // 打包进 APK 的中文 OCR 模型：完全离线，不依赖谷歌服务，国内手机也能用
+    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
+    // 拍照识别用的本机图像标签模型（模型打包在 APK 里，照片不上传）
+    implementation 'com.google.mlkit:image-labeling:17.0.8'
+}
