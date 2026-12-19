@@ -4,9 +4,10 @@
 
 ## 官网
 
+- **应用专属官网（GitHub Pages）**：<https://room0815.github.io/xiaozhi-mcp-ctl/>
 - **项目下载页（官方服务）**：<https://a7be6a3cf47fd823b.app.workbuddy.host/?sharecode=NVYWEZQ6BN>
-- **GitHub Pages 个人官网**：<https://room0815.github.io>
 - **源码仓库（GitHub）**：<https://github.com/room0815/xiaozhi-mcp-ctl>
+- **开发者个人官网**：<https://room0815.github.io>
 
 > 下载页链接中的 `sharecode` 是访问凭据，请完整保留，不要删除 `?sharecode=` 部分。
 
