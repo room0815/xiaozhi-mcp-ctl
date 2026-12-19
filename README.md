@@ -2,7 +2,15 @@
 
 把手机能力包成 **十二个中文 MCP 接口** 的安卓应用：连上小智的 MCP 接入点后，手机反过来当 MCP 服务端，小智说一句话就能调用手机上的本事。
 
-当前版本 **1.7.5**（versionCode 26）。安装包与更新走官方下载页：<https://xiaozhi-mcp-ctl-64079.app.workbuddy.host/?sharecode=DVZKX5T6KN>
+## 官网
+
+- **项目下载页（官方服务）**：<https://a7be6a3cf47fd823b.app.workbuddy.host/?sharecode=NVYWEZQ6BN>
+- **GitHub Pages 个人官网**：<https://room0815.github.io>
+- **源码仓库（GitHub）**：<https://github.com/room0815/xiaozhi-mcp-ctl>
+
+> 下载页链接中的 `sharecode` 是访问凭据，请完整保留，不要删除 `?sharecode=` 部分。
+
+当前版本 **1.7.6**（versionCode 27）。安装包下载与应用内 OTA 更新均走上面的官方服务。
 
 ## 它做什么
 
@@ -35,7 +43,7 @@
 
 ```bash
 # 设置 JAVA_HOME 指向 JDK 17 后
-bash build.sh        # 正式包 → build/XiaoZhiMcpCtl_1.7.5.apk
+bash build.sh        # 正式包 → build/XiaoZhiMcpCtl_1.7.6.apk
 bash build.sh debug  # 调试包（附带 x86_64，可装模拟器）
 ```
 
