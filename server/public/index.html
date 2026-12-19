@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>小智 MCP 控制台 · 下载</title>
+<style>
+  :root {
+    --bg: #0A0F1A;
+    --card: #141C2E;
+    --line: #232C40;
+    --txt: #FFFFFF;
+    --sub: #A3AEC4;
+    --dim: #6B778E;
+    --brand: #2F7BFF;
+    --brand2: #6E5BFF;
+    --ok: #35D07F;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--txt);
+    font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 17px;
+    line-height: 1.75;
+    padding: 24px 20px 40px;
+  }
+  main { max-width: 720px; margin: 0 auto; }
+  h1 { font-size: 26px; margin: 8px 0 4px; letter-spacing: .5px; }
+  .ver { color: var(--sub); font-size: 14px; margin-bottom: 20px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px 18px;
+    margin-bottom: 16px;
+  }
+  h2 { font-size: 16px; margin: 0 0 10px; color: var(--txt); }
+  p, li { color: var(--sub); font-size: 15px; }
+  ul { padding-left: 22px; margin: 8px 0 0; }
+  li { margin: 4px 0; }
+  .dl {
+    display: block;
+    text-align: center;
+    background: linear-gradient(90deg, var(--brand), var(--brand2));
+    color: #fff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 700;
+    padding: 16px 10px;
+    border-radius: 16px;
+    margin: 18px 0 10px;
+  }
+  .dl:focus, .dl:hover { outline: 3px solid #8FB6FF; outline-offset: 3px; }
+  .meta { color: var(--dim); font-size: 13px; text-align: center; }
+  .badge { display: inline-block; color: var(--ok); font-size: 13px; margin-left: 6px; }
+  .vrow {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-top: 1px solid var(--line); font-size: 15px;
+  }
+  .vrow:first-child { border-top: none; }
+  .vrow a { color: #8FB6FF; text-decoration: none; font-weight: 600; }
+  .vrow a:focus, .vrow a:hover { text-decoration: underline; }
+  .vrow .vsize { color: var(--dim); font-size: 13px; }
+  code { color: #CBDCFF; background: #101A2B; padding: 1px 6px; border-radius: 6px; font-size: 13px; }
+  footer { color: var(--dim); font-size: 13px; text-align: center; margin-top: 26px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>小智 MCP 控制台</h1>
+  <div class="ver">版本 <span id="ver">1.0.0</span><span class="badge">可下载</span></div>
+
+  <div class="card">
+    <h2>它做什么</h2>
+    <p>把手机的能力接入你自己的小智 MCP 接入点。对着小智说话，它就能替你操作这台手机。</p>
+    <ul>
+      <li>发短信、念出最近收到的短信</li>
+      <li>打电话、查通话记录、按姓名找号码</li>
+      <li>播放音乐、暂停、调音量</li>
+      <li>在微信里自动发消息（无障碍）</li>
+      <li>打开应用、开关手电筒、定闹钟</li>
+      <li>联网搜索、读抖音直播间弹幕</li>
+    </ul>
+  </div>
+
+  <a class="dl" href="/api/download" download>下载最新版（APK）</a>
+  <div class="meta">Android 7.0 以上 · <span id="size">约 40 MB</span></div>
+
+  <div class="card" style="margin-top:18px" id="historyCard" hidden>
+    <h2>历史版本</h2>
+    <p>需要回退或重装某个旧版时，可直接下载对应安装包。</p>
+    <div id="historyList"></div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h2>装好以后</h2>
+    <p>1. 打开应用，同意用户协议与隐私政策。<br>
+       2. 点「添加智能体」，把 <code>wss://</code> 开头的 MCP 接入点地址粘进去。<br>
+       3. 点开卡片，按需允许短信、通话、通讯录、无障碍等权限。<br>
+       4. 在设置里把「电池优化」设为允许，再允许自启动，通知栏保持常驻就不会掉线。</p>
+  </div>
+
+  <div class="card">
+    <h2>安全须知</h2>
+    <p>接入点地址（含访问令牌）系控制本设备之关键凭证，用户应妥善保管，不得转发、截图或以其他方式对外披露。若发现接入点发生泄露或疑似被他人获取，请勿惊慌，按以下流程处置即可：</p>
+    <ol style="padding-left:22px;margin:8px 0 0">
+      <li>打开本应用，点开已配置的那个智能体，滑到最下方，点击红色的「删除智能体」按钮并确认。删除后该智能体即被移除，此后他人即使持有原接入点，也无法再控制本应用的 MCP 能力。</li>
+      <li>随后打开小智官网的智能体页面，点开对应智能体的配置，选择「扩展」。</li>
+      <li>拉到最下方，展开「自定义 MCP 接入点」，点击「刷新 MCP 接入点」。</li>
+      <li>将刷新后得到的 MCP 接入点填入本应用，即可新建一个应用内智能体，恢复使用。</li>
+    </ol>
+    <p>用户知悉：接入点一旦被他人取得，持有人可通过小智对本设备下达指令，进而读取短信、通话记录、通讯录及微信消息等信息。若用户在知悉上述风险后仍不按流程处置，由此可能产生的手机消息泄露等风险与后果由用户自行承担。</p>
+  </div>
+
+  <footer>开发者：竹意飞梦</footer>
+</main>
+<script>
+  function mb(n) { return n ? (n / 1048576).toFixed(1) + ' MB' : ''; }
+  fetch('/api/version').then(function (r) { return r.json(); }).then(function (v) {
+    if (!v) return;
+    if (v.name) document.getElementById('ver').textContent = v.name;
+    if (v.size) document.getElementById('size').textContent = '约 ' + mb(v.size);
+    var list = v.versions || [];
+    if (list.length > 1) {
+      var box = document.getElementById('historyList');
+      list.forEach(function (it) {
+        var row = document.createElement('div');
+        row.className = 'vrow';
+        var a = document.createElement('a');
+        a.href = it.url;
+        a.textContent = (it.name === v.name ? 'v' + it.name + '（当前）' : 'v' + it.name);
+        var s = document.createElement('span');
+        s.className = 'vsize';
+        s.textContent = mb(it.size);
+        row.appendChild(a);
+        row.appendChild(s);
+        box.appendChild(row);
+      });
+      document.getElementById('historyCard').hidden = false;
+    }
+  }).catch(function () {});
+</script>
+</body>
+</html>

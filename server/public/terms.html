@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用户协议与用户体验改进计划 · 小智 MCP 控制台</title>
+<style>
+  :root{--bg:#0a0f1a;--card:#141c2e;--line:#232c40;--txt:#fff;--sub:#a3aec4;--dim:#6b778e;--brand:#2f7bff;--ok:#35d07f}
+  *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"PingFang SC",sans-serif;font-size:15px;line-height:1.8;padding:24px 20px 40px}
+  main{max-width:760px;margin:0 auto}h1{font-size:22px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 10px;color:var(--txt)}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:20px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
+  p,li{color:var(--sub);font-size:14.5px}ul,ol{padding-left:22px}li{margin:6px 0}code{color:#cbdcff;background:#101a2b;padding:1px 6px;border-radius:6px;font-size:13px}
+  .key{color:var(--ok);font-weight:600}.note{border-left:3px solid var(--brand);padding-left:12px;color:var(--sub)}
+</style>
+</head>
+<body>
+<main>
+  <h1>用户协议与用户体验改进计划</h1>
+  <div class="sub">小智 MCP 控制台 · 开发者：竹意飞梦 · 更新日期：2026-12-19</div>
+
+  <div class="card">
+    <h2>一、我们是谁，这个应用做什么</h2>
+    <p>「小智 MCP 控制台」把手机的短信、通话、通讯录、微信消息、音乐、手电筒等能力接入你自己的小智 MCP 接入点，让小智代替你操作这台手机。应用不设账号、不做用户画像。</p>
+  </div>
+
+  <div class="card">
+    <h2>二、数据存在哪里</h2>
+    <p>你的 MCP 接入点地址（含访问令牌）、每个智能体的功能开关、操作日志等配置项，<span class="key">只保存在本机</span>，不上传到任何第三方服务器。只有当你主动开启「用户体验改进计划」并主动提交时，相关内容才会按下述规则上传。</p>
+  </div>
+
+  <div class="card">
+    <h2>三、用户体验改进计划（可选，默认关闭）</h2>
+    <p>这是一项<span class="key">默认关闭</span>的可选功能，用于 helps 开发者定位崩溃与异常、改进体验。只有你手动打开开关后才会生效，你可以在「设置 → 用户体验改进计划」中随时关闭。</p>
+    <p>开启后，应用可能在以下两种情况下收集信息：</p>
+    <ul>
+      <li><strong>你主动提交反馈时</strong>：会让你确认「本次将发送哪些内容」，可逐项勾选，未勾选的不发送。</li>
+      <li><strong>系统检测到异常时</strong>（如崩溃、连接异常）：仅收集崩溃堆栈与错误日志，用于定位问题。</li>
+    </ul>
+    <p>可能收集的信息包括：诊断日志、操作步骤与节点、设备型号与系统版本、应用版本。<strong class="key">不包含</strong>你的短信正文、通话记录内容、通讯录联系人、微信聊天内容。</p>
+  </div>
+
+  <div class="card">
+    <h2>四、关于截图与脱敏（重要）</h2>
+    <p>若你在反馈中附加了屏幕截图，应用会在<strong>你的手机本地</strong>先对图片做文字识别（OCR），把其中可能出现的聊天内容、手机号、账号等信息<span class="key">涂抹脱敏</span>后再上传。你也可以在发送前手动检查、打码或取消发送。</p>
+    <p>服务端收到后还会进行<strong>第二次脱敏</strong>处理（双保险）。所有上传内容在传输时使用加密通道，在服务端以<strong>加密方式存储</strong>，密钥不随源码公开，第三方即使接触存储文件也无法读取明文。</p>
+    <p class="note">你理解：没有任何脱敏手段能保证 100% 覆盖，因此请尽量避免在截图中包含敏感对话；发送前请自行确认。</p>
+  </div>
+
+  <div class="card">
+    <h2>五、你的权利</h2>
+    <ol>
+      <li>随时关闭「用户体验改进计划」，关闭后不再收集。</li>
+      <li>反馈发送前可逐项勾选，决定发送哪些内容。</li>
+      <li>你提交的数据仅用于问题定位与体验改进，不用于广告、画像或对外提供。</li>
+      <li>如需删除你提交过的数据，可通过应用内反馈渠道或开发者联系方式提出，我们会删除。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>六、接入点安全须知</h2>
+    <p>接入点地址（含访问令牌）是控制本设备的关键凭证，请妥善保管，不得转发、截图或对外披露。若怀疑泄露，请在应用内删除该智能体，再到小智官网对应智能体的「扩展」中刷新 MCP 接入点并回填新建。</p>
+  </div>
+
+  <div class="card">
+    <h2>七、其他</h2>
+    <p>本应用按「现状」提供。使用本应用即表示你已阅读并同意本协议。开发者可能随版本更新调整本协议，更新后会在应用内提示。</p>
+  </div>
+</main>
+</body>
+</html>

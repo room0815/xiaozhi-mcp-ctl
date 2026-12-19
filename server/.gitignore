@@ -1,0 +1,23 @@
+# 用户反馈数据（加密存储，绝不进公开仓库）
+data/
+*.json.enc
+.key
+
+# 签名密钥 / 证书
+*.jks
+*.keystore
+*.pem
+key/
+
+# 本地配置
+local.properties
+.env
+
+# 依赖与构建产物
+node_modules/
+build/
+.gradle/
+
+# 临时文件
+*.log
+.DS_Store

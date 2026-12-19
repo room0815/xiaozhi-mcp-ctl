@@ -11,7 +11,7 @@ export JAVA_HOME="${JAVA_HOME:?请先设置 JAVA_HOME 指向 JDK 17}"
 export GRADLE_USER_HOME="${GRADLE_USER_HOME:-$HOME/.gradle}"
 GRADLE="${GRADLE_BIN:-gradle}"
 
-VERSION="1.7.5"
+VERSION="1.7.6"
 if [ "$1" = "debug" ]; then
   "$GRADLE" assembleDebug -PallAbi --no-daemon
   cp "build/outputs/apk/debug/XiaoZhiMcpCtl-debug.apk" "build/XiaoZhiMcpCtl_${VERSION}_debug.apk"

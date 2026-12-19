@@ -1,0 +1,9 @@
+{
+  "name": "xiaozhi-mcp-ctl-download",
+  "version": "1.0.0",
+  "description": "小智 MCP 控制台 APK 下载后端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

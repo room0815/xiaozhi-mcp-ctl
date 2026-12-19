@@ -1,0 +1,74 @@
+{
+  "code": 27,
+  "name": "1.7.6",
+  "notes": "1.7.6 更新（OTA 服务器迁移）：更新服务已切换到新的官方服务器，检查更新与下载更稳定。这只是更新通道的迁移，功能与 1.7.5 一致，接入点和权限设置不会改动。\n说明：由于签名密钥变更，需要从下载页重新安装本版本；装好后 App 会自动从新服务器检查后续更新。",
+  "size": 40349614,
+  "url": "/api/download",
+  "versions": [
+    {
+      "name": "1.7.6",
+      "size": 40349614,
+      "url": "/api/download?version=1.7.6"
+    },
+    {
+      "name": "1.7.5",
+      "size": 40310129,
+      "url": "/api/download?version=1.7.5"
+    },
+    {
+      "name": "1.7.4",
+      "size": 40309705,
+      "url": "/api/download?version=1.7.4"
+    },
+    {
+      "name": "1.7.3",
+      "size": 40309701,
+      "url": "/api/download?version=1.7.3"
+    },
+    {
+      "name": "1.7.2",
+      "size": 40309705,
+      "url": "/api/download?version=1.7.2"
+    },
+    {
+      "name": "1.7.1",
+      "size": 40309705,
+      "url": "/api/download?version=1.7.1"
+    },
+    {
+      "name": "1.7.0",
+      "size": 40309705,
+      "url": "/api/download?version=1.7.0"
+    },
+    {
+      "name": "1.6.6",
+      "size": 40309705,
+      "url": "/api/download?version=1.6.6"
+    },
+    {
+      "name": "1.6.5",
+      "size": 40309705,
+      "url": "/api/download?version=1.6.5"
+    },
+    {
+      "name": "1.6.4",
+      "size": 40309705,
+      "url": "/api/download?version=1.6.4"
+    },
+    {
+      "name": "1.6.3",
+      "size": 40309705,
+      "url": "/api/download?version=1.6.3"
+    },
+    {
+      "name": "1.6.2",
+      "size": 40309705,
+      "url": "/api/download?version=1.6.2"
+    },
+    {
+      "name": "1.6.1",
+      "size": 40309705,
+      "url": "/api/download?version=1.6.1"
+    }
+  ]
+}

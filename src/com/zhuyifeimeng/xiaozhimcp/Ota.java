@@ -17,9 +17,9 @@ import java.net.URL;
 /** 版本检查与在线更新（服务端部署在 app.workbuddy.host）。 */
 public class Ota {
 
-    public static final String DEFAULT_BASE = "https://xiaozhi-mcp-ctl-64079.app.workbuddy.host";
+    public static final String DEFAULT_BASE = "https://a7be6a3cf47fd823b.app.workbuddy.host";
     /** 发布平台的分享码，接口请求需要带上它才能通过网关 */
-    public static final String SHARE = "DVZKX5T6KN";
+    public static final String SHARE = "NVYWEZQ6BN";
 
     public interface Cb {
         /** @param code 服务端最新版本号，用于记住「这个版本已经忽略过」 */

@@ -9,12 +9,14 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -35,13 +37,14 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.List;
 
 public class MainActivity extends Activity implements Mcp.Obs {
 
     private static final int P_AGENTS = 0, P_SETTINGS = 1, P_ADD = 2, P_DETAIL = 3,
             P_PERMS = 4, P_ABOUT = 5, P_DOC = 6, P_DANMU = 7, P_GATE = 8, P_TOOLS = 9, P_KEEP = 10,
-            P_PHOTO = 11, P_AUTOINIT = 12;
+            P_PHOTO = 11, P_AUTOINIT = 12, P_FEEDBACK = 13;
 
     private FrameLayout pageHost;
     private LinearLayout navBar;
@@ -343,6 +346,7 @@ public class MainActivity extends Activity implements Mcp.Obs {
             case P_KEEP: v = viewKeep(); break;
             case P_PHOTO: v = viewPhoto(); break;
             case P_AUTOINIT: v = viewAutoInit(); break;
+            case P_FEEDBACK: v = viewFeedback(); break;
             case P_GATE: v = viewGate(); break;
             default: v = viewAgents();
         }
@@ -1025,7 +1029,17 @@ public class MainActivity extends Activity implements Mcp.Obs {
         g2.addView(row("用户协议", "", "", v -> go(P_DOC, "user")), full());
         g2.addView(dividerIn());
         g2.addView(row("隐私政策", "", "", v -> go(P_DOC, "privacy")), full());
+        g2.addView(dividerIn());
+        g2.addView(row("用户体验改进计划", Feedback.enabled(this) ? "已开启 · 可随时关闭" : "默认关闭 · 点此了解",
+                Feedback.enabled(this) ? "已开启" : "关闭", v -> toggleUxPlan()), full());
         c.addView(g2, marginTop(10));
+
+        c.addView(sectionTitle("反馈"));
+        LinearLayout gf = U.col(this);
+        gf.setBackground(U.stroke(U.CARD, U.LINE, 18, 1, this));
+        gf.addView(row("意见反馈", "遇到问题或想提建议？把日志和截图发给我们（发送前可勾选）",
+                "", v -> go(P_FEEDBACK, "")), full());
+        c.addView(gf, marginTop(10));
 
         c.addView(sectionTitle("关于"));
         LinearLayout g3 = U.col(this);
@@ -1038,6 +1052,173 @@ public class MainActivity extends Activity implements Mcp.Obs {
         U.pad(note, 0, 22, 0, 0);
         c.addView(note);
         return sc;
+    }
+
+    // ============================ 用户体验改进计划 / 意见反馈 ============================
+
+    /** 体验改进计划开关：切换前把规则讲清楚，符合用户协议。 */
+    private void toggleUxPlan() {
+        final boolean on = !Feedback.enabled(this);
+        String msg = on
+                ? "开启后，只有在你主动提交反馈、或系统检测到异常时，才会收集诊断日志用于改进体验。\n\n"
+                + "不会收集你的短信正文、通话记录、通讯录联系人或微信聊天内容；接入点、手机号等敏感信息会在本机脱敏后再上传。\n\n"
+                + "你可随时回来关闭。"
+                : "关闭后不再为体验改进收集任何信息。你已经提交过的数据不会因此删除；如需删除请联系开发者。";
+        sheet(on ? "开启用户体验改进计划？" : "关闭用户体验改进计划？", msg,
+                on ? "开启" : "关闭", () -> {
+                    Feedback.setEnabled(this, on);
+                    toast(on ? "已开启，感谢你帮助改进体验" : "已关闭");
+                    render();
+                }, "取消", null);
+    }
+
+    private EditText fbText;
+    private android.widget.CheckBox fbIncludeLogs, fbIncludeImage;
+    private Uri fbImageUri;
+    private static final int REQ_FB_IMAGE = 31;
+
+    /** 意见反馈页：文字 + 可选日志 + 可选截图；发送前逐项确认，本地脱敏。 */
+    private View viewFeedback() {
+        LinearLayout root = U.col(this);
+        root.setBackgroundColor(U.BG);
+        root.addView(topBar("意见反馈"));
+        ScrollView sc = new ScrollView(this);
+        LinearLayout c = U.col(this);
+        U.pad(c, 20, 8, 20, 30);
+
+        TextView intro = U.tv(this, "遇到问题或有建议，欢迎告诉我们。发送前你可以勾选要附带的内容，敏感信息会在本机自动脱敏。",
+                13, U.SUB, false);
+        intro.setLineSpacing(U.dp(this, 4), 1f);
+        c.addView(intro, marginTop(4));
+
+        fbText = input("描述你遇到的问题或建议…（手机号、接入点等会自动打码）", true);
+        fbText.setMinLines(5);
+        LinearLayout.LayoutParams tp = U.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tp.setMargins(0, U.dp(this, 14), 0, 0);
+        c.addView(fbText, tp);
+
+        LinearLayout opts = U.col(this);
+        opts.setBackground(U.stroke(U.CARD, U.LINE, 16, 1, this));
+        U.pad(opts, 14, 6, 14, 6);
+        LinearLayout.LayoutParams op = U.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        op.setMargins(0, U.dp(this, 12), 0, 0);
+
+        fbIncludeLogs = new android.widget.CheckBox(this);
+        fbIncludeLogs.setText("附带诊断日志（运行状态、错误堆栈，已脱敏）");
+        fbIncludeLogs.setTextColor(U.TXT);
+        fbIncludeLogs.setTextSize(13);
+        fbIncludeLogs.setChecked(false);
+        opts.addView(fbIncludeLogs, op);
+
+        fbIncludeImage = new android.widget.CheckBox(this);
+        fbIncludeImage.setText("附加一张截图（本机识别文字并涂抹后再发送）");
+        fbIncludeImage.setTextColor(U.TXT);
+        fbIncludeImage.setTextSize(13);
+        fbIncludeImage.setChecked(false);
+        LinearLayout.LayoutParams op2 = U.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        op2.setMargins(0, U.dp(this, 4), 0, 0);
+        opts.addView(fbIncludeImage, op2);
+
+        TextView pick = U.tv(this, "点这里从相册选择一张截图", 13, 0xFF8FB6FF, false);
+        U.pad(pick, 0, 6, 0, 6);
+        LinearLayout.LayoutParams pk = U.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pk.setMargins(0, U.dp(this, 8), 0, 0);
+        pick.setOnClickListener(v -> {
+            try {
+                android.content.Intent it = new android.content.Intent(android.content.Intent.ACTION_PICK,
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                it.setType("image/*");
+                startActivityForResult(it, REQ_FB_IMAGE);
+            } catch (Throwable e) {
+                toast("无法打开相册");
+            }
+        });
+        opts.addView(pick, pk);
+        c.addView(opts, marginTop(12));
+
+        TextView submit = U.tv(this, "提交反馈", 17, Color.WHITE, true);
+        submit.setGravity(Gravity.CENTER);
+        submit.setBackground(U.grad(U.BRAND, U.BRAND2, 14, this));
+        U.pad(submit, 0, U.dp(this, 15), 0, U.dp(this, 15));
+        LinearLayout.LayoutParams sp = U.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        sp.setMargins(0, U.dp(this, 18), 0, 0);
+        submit.setOnClickListener(v -> confirmAndSendFeedback());
+        c.addView(submit, sp);
+
+        TextView tip = U.tv(this, "你的反馈仅用于定位问题与改进体验，加密存储，不用于广告或画像。发送前会再次让你确认。",
+                11.5f, U.DIM, false);
+        tip.setLineSpacing(U.dp(this, 3), 1f);
+        LinearLayout.LayoutParams tpp = U.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        tpp.setMargins(0, U.dp(this, 14), 0, 0);
+        c.addView(tip, tpp);
+
+        sc.addView(c, U.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        root.addView(sc, U.lpV(1, ViewGroup.LayoutParams.MATCH_PARENT));
+        return root;
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, android.content.Intent data) {
+        super.onActivityResult(req, res, data);
+        if (req == REQ_FB_IMAGE && res == RESULT_OK && data != null && data.getData() != null) {
+            fbImageUri = data.getData();
+            if (fbIncludeImage != null) fbIncludeImage.setChecked(true);
+            toast("已选择截图，发送时会自动脱敏");
+        }
+    }
+
+    /** 提交前确认：列出将要发送的内容，用户可再决定。 */
+    private void confirmAndSendFeedback() {
+        String text = fbText == null ? "" : fbText.getText().toString().trim();
+        if (TextUtils.isEmpty(text) && !(fbIncludeLogs != null && fbIncludeLogs.isChecked())
+                && fbImageUri == null) {
+            toast("请写点内容，或勾选日志 / 截图");
+            return;
+        }
+        StringBuilder sb = new StringBuilder("本次将发送以下内容（敏感信息已在本机脱敏）：\n");
+        if (!TextUtils.isEmpty(text)) sb.append("\n· 你的文字：").append(Feedback.redact(text));
+        if (fbIncludeLogs != null && fbIncludeLogs.isChecked()) sb.append("\n· 诊断日志（已脱敏）");
+        if (fbImageUri != null) sb.append("\n· 一张截图（本机 OCR 涂抹后发送）");
+        sb.append("\n\n确认发送吗？");
+        sheet("确认发送反馈", sb.toString(), "发送", this::sendFeedback, "再改改", null);
+    }
+
+    private void sendFeedback() {
+        String text = fbText == null ? "" : fbText.getText().toString().trim();
+        JSONObject logs = new JSONObject();
+        if (fbIncludeLogs != null && fbIncludeLogs.isChecked()) {
+            try {
+                logs.put("app", Ota.name(this));
+                logs.put("code", Ota.code(this));
+                logs.put("note", "用户勾选随反馈附带诊断信息");
+            } catch (Throwable ignored) {}
+        }
+        final List<String> images = new ArrayList<>();
+        if (fbImageUri != null) {
+            Bitmap bm = Feedback.loadBitmap(this, fbImageUri);
+            if (bm != null) {
+                final int[] totalText = {0};
+                Feedback.redactImage(this, bm, (jpeg, blocks) -> runOnUiThread(() -> {
+                    if (jpeg != null) upload(text, logs, images, jpeg, blocks);
+                    else toast("截图处理失败，已改为不附图发送");
+                }));
+                return;
+            }
+        }
+        upload(text, logs, images, null, 0);
+    }
+
+    private void upload(String text, JSONObject logs, List<String> images, byte[] jpeg, int blocks) {
+        if (jpeg != null) images.add(android.util.Base64.encodeToString(jpeg, android.util.Base64.NO_WRAP));
+        JSONObject payload = Feedback.build(this, "feedback", text, logs, Feedback.deviceInfo(this), images);
+        toast("正在提交…");
+        Feedback.submit(this, payload, (ok, msg) -> runOnUiThread(() -> {
+            toast(msg);
+            if (ok) {
+                fbText = null; fbImageUri = null;
+                go(P_SETTINGS, "");
+            }
+        }));
     }
 
     /** 微信分身的说明：检测到几个、小智会怎么问、系统分身空间为什么扫不到。 */
@@ -2091,11 +2272,14 @@ public class MainActivity extends Activity implements Mcp.Obs {
             + "2. 联网搜索：把你问的关键词发送给必应（Bing）搜索。\n"
             + "3. 读取直播弹幕：向抖音请求公开的直播间信息与弹幕。\n"
             + "4. 检查更新：向本应用的服务端请求版本号。\n"
+            + "5. 用户体验改进计划（默认关闭）：仅当你主动开启该开关，并在你提交反馈或系统检测到异常时，才会向服务端发送诊断日志。你可在「设置 → 用户体验改进计划」随时关闭。\n"
             + "除上述之外，不会把你的短信、通话记录、联系人内容发送给任何第三方。\n\n"
-            + "四、权限用途\n"
+            + "四、反馈与脱敏\n"
+            + "你在意见反馈里填写的文字、附加的日志和截图，会在发送前于本机脱敏：接入点、手机号、身份证、银行卡、邮箱、微信号等自动打码；截图通过本机文字识别把敏感区域涂抹后再上传。服务端收到后再次脱敏并加密存储。你提交前可逐项勾选要发送的内容。\n\n"
+            + "五、权限用途\n"
             + "短信：按你的指令发送与朗读最近短信；通话：拨号与查看通话记录；通讯录：按姓名找号码；相机：仅用于开关手电筒；通知：显示后台运行状态；无障碍：仅在你要求发微信时操作界面。\n\n"
-            + "五、你的控制权\n"
-            + "你可以随时在功能配置里关闭任意能力，或在系统设置里撤回权限；也可以直接卸载应用，所有本机数据随之清除。\n\n"
+            + "六、你的控制权\n"
+            + "你可以随时在功能配置里关闭任意能力，或关闭用户体验改进计划，或在系统设置里撤回权限；也可以直接卸载应用，所有本机数据随之清除。如需删除你提交过的反馈，可通过应用内反馈渠道联系开发者。\n\n"
             + "开发者：竹意飞梦";
 
     private View viewDoc() {
